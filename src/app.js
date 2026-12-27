@@ -28,7 +28,7 @@ app.use('/api/jobs', jobRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/downloads', downloadRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/admin-secret', adminRoutes);
 
 app.use((_req, _res, next) => next(new AppError('Route not found', 404)));
 app.use(errorHandler);

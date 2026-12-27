@@ -14,8 +14,6 @@ export const countDownload = () =>
   DownloadCount.updateOne({ _id: dayOf(new Date()) }, { $inc: { count: 1 } }, { upsert: true });
 
 export const downloadTotals = async () => {
-  const weekStart = dayOf(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000));
   const days = await DownloadCount.find();
-  const sum = (list) => list.reduce((total, day) => total + day.count, 0);
-  return { total: sum(days), lastWeek: sum(days.filter((day) => day.id >= weekStart)) };
+  return { total: days.reduce((total, day) => total + day.count, 0) };
 };

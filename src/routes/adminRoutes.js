@@ -14,6 +14,6 @@ router.get('/stats', admin.stats);
 router.get('/errors', admin.errors);
 router.get('/users', admin.users);
 router.get('/reviews', admin.reviews);
-router.route('/reviews/:id').patch(admin.updateReview).delete(admin.removeReview);
+router.delete('/reviews/:id', admin.removeReview);
 
 export default router;

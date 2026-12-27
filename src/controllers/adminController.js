@@ -30,15 +30,7 @@ export const users = async (_req, res, next) => {
 
 export const reviews = async (_req, res, next) => {
   try {
-    res.json(await reviewService.listAll());
-  } catch (err) {
-    next(err);
-  }
-};
-
-export const updateReview = async (req, res, next) => {
-  try {
-    res.json(await reviewService.setApproved(req.params.id, req.body.approved));
+    res.json(await reviewService.list());
   } catch (err) {
     next(err);
   }

@@ -20,16 +20,14 @@ export const login = ({ password }) => {
 };
 
 export const getStats = async () => {
-  const [downloads, users, reviews, pendingReviews] = await Promise.all([
+  const [downloads, users, reviews] = await Promise.all([
     downloadTotals(),
     User.countDocuments(),
     Review.countDocuments(),
-    Review.countDocuments({ approved: false }),
   ]);
-  return { downloads, users, reviews, pendingReviews };
+  return { downloads, users, reviews };
 };
 
-// The newest users, with how many jobs each has saved but not what they are
 export const listUsers = async () => {
   const users = await User.find().select('name email createdAt').sort('-createdAt').limit(USER_LIMIT);
   const counts = await Job.aggregate([

@@ -11,8 +11,6 @@ const reviewSchema = new mongoose.Schema(
       validate: { validator: Number.isInteger, message: 'Rating must be a whole number' },
     },
     text: { type: String, required: true, trim: true, maxlength: 600 },
-    // Only approved reviews are shown on the site
-    approved: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

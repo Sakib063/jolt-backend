@@ -1,9 +1,11 @@
 import mongoose from 'mongoose';
+import env from './env.js';
 import { logError } from '../utils/logger.js';
 
 // Stops query operators such as { "$gt": "" } being injected through request data
 mongoose.set('sanitizeFilter', true);
 
+const CONNECT_TIMEOUT_MS = 10_000;
 const PING_TIMEOUT_MS = 2000;
 const history = { connectedAt: null, lostAt: null, timesLost: 0 };
 
@@ -16,9 +18,21 @@ mongoose.connection.on('disconnected', () => {
   logError('database', new Error('Connection to MongoDB lost'));
 });
 
-export const connectDB = (uri) => mongoose.connect(uri);
+let connecting = null;
+
+/** Connects once and shares that connection. A failed attempt is tried again on the next call. */
+export const connectDB = () => {
+  connecting ??= mongoose
+    .connect(env.MONGO_URI, { serverSelectionTimeoutMS: CONNECT_TIMEOUT_MS })
+    .catch((err) => {
+      connecting = null;
+      throw err;
+    });
+  return connecting;
+};
 
 const ping = async () => {
+  await connectDB();
   const { connection } = mongoose;
   if (connection.readyState !== mongoose.ConnectionStates.connected) return null;
   const start = performance.now();

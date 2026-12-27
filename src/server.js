@@ -12,7 +12,7 @@ const exitWith = (source) => (err) => {
 process.on('uncaughtException', exitWith('crash'));
 
 try {
-  await connectDB(env.MONGO_URI);
+  await connectDB();
   app
     .listen(env.PORT, () => console.log(`Server running on port ${env.PORT}`))
     .on('error', exitWith('startup'));

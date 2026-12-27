@@ -10,6 +10,7 @@ import jobRoutes from './routes/jobRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import errorHandler from './middleware/errorHandler.js';
+import requireDB from './middleware/requireDB.js';
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use((req, _res, next) => {
 });
 
 app.use(healthRoutes);
+app.use('/api', requireDB);
 app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/users', userRoutes);

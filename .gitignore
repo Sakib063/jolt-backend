@@ -22,4 +22,5 @@ Thumbs.db
 .claude/
 
 # Logs
+logs/
 *.log

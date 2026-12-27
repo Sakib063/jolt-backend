@@ -5,6 +5,7 @@ import AppError from './utils/AppError.js';
 import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import downloadRoutes from './routes/downloadRoutes.js';
+import healthRoutes from './routes/healthRoutes.js';
 import jobRoutes from './routes/jobRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -20,6 +21,7 @@ app.use((req, _res, next) => {
   next();
 });
 
+app.use(healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);
 app.use('/api/users', userRoutes);

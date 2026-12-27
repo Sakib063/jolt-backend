@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>JOLT health</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f1f3f9; --card: #fff; --text: #1a2038; --soft: #59617c; --line: #dde2ee; --good: #17714a; --warn: #8a5300; --bad: #b3263c; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #0b0e18; --card: #181d2e; --text: #eef0f8; --soft: #a5adc6; --line: #2c3450; --good: #6fd6a4; --warn: #ffb84d; --bad: #ff8090; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+      main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+      h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; }
+      h2 { margin: 40px 0 12px; font-size: 1.2rem; }
+      p { margin: 6px 0; color: var(--soft); }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 24px; }
+      .card, .errors li { padding: 16px 18px; border-radius: 14px; background: var(--card); }
+      .card h2 { margin: 0; font-size: 1rem; }
+      .card strong { display: block; font-size: 1.15rem; }
+      .card p { font-size: 0.9rem; }
+      .good { color: var(--good); }
+      .warn { color: var(--warn); }
+      .bad { color: var(--bad); }
+      .errors { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .errors b { overflow-wrap: anywhere; }
+      form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+      form[hidden] { display: none; }
+      label { flex: 1 1 200px; color: var(--soft); font-size: 0.9rem; }
+      input, button { min-height: 44px; border-radius: 10px; font: inherit; }
+      input { display: block; width: 100%; margin-top: 4px; padding: 0 12px; border: 1px solid var(--soft); background: var(--card); color: var(--text); }
+      button { padding: 0 18px; border: 0; background: #2f55e0; color: #fff; font-weight: 700; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="overall" role="status">Checking…</h1>
+      <p id="checked"></p>
+      <div class="cards" id="cards"></div>
+
+      <h2>Recent errors</h2>
+      <form id="login">
+        <label>
+          Admin password
+          <input id="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button>Show errors</button>
+      </form>
+      <p id="note" role="status"></p>
+      <ul class="errors" id="errors"></ul>
+    </main>
+
+    <script type="module">
+      const REFRESH_MS = 15000;
+      const HEADINGS = {
+        ok: ['Everything is working', 'good'],
+        degraded: ['Working, with a problem', 'warn'],
+        down: ['The database is down', 'bad'],
+      };
+      const TONES = { working: 'good', failing: 'bad', down: 'bad' };
+      const $ = (id) => document.getElementById(id);
+      let token = null;
+
+      const element = (tag, text, className = '') =>
+        Object.assign(document.createElement(tag), { textContent: text, className });
+      const when = (date) => new Date(date).toLocaleString();
+
+      const duration = (seconds) => {
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 1) return `${seconds} seconds`;
+        if (minutes < 60) return `${minutes} min`;
+        const hours = Math.floor(minutes / 60);
+        return hours < 24 ? `${hours} h ${minutes % 60} min` : `${Math.floor(hours / 24)} d ${hours % 24} h`;
+      };
+
+      const card = (title, status, lines) => {
+        const box = element('section', '', 'card');
+        const label = status[0].toUpperCase() + status.slice(1);
+        box.append(element('h2', title), element('strong', label, TONES[status]));
+        box.append(...lines.filter(Boolean).map((line) => element('p', line)));
+        return box;
+      };
+
+      const lastCall = ({ checkedAt }) => [checkedAt && `Last call: ${when(checkedAt)}`];
+
+      const showHealth = ({ status, app, database, gemini, youtube }) => {
+        const [heading, tone] = HEADINGS[status];
+        Object.assign($('overall'), { textContent: heading, className: tone });
+        $('cards').replaceChildren(
+          card('App', 'working', [`Running for ${duration(app.uptimeSeconds)}`, `Memory: ${app.memoryMb} MB`]),
+          card('Database', database.status, [
+            database.responseMs !== null && `Replied in ${database.responseMs} ms`,
+            database.connectedAt && `Last connected: ${when(database.connectedAt)}`,
+            database.lostAt && `Last lost: ${when(database.lostAt)}`,
+            `Times lost since start: ${database.timesLost}`,
+          ]),
+          card('Gemini (job details)', gemini.status, lastCall(gemini)),
+          card('YouTube (tutorials)', youtube.status, lastCall(youtube)),
+        );
+      };
+
+      const showErrors = async () => {
+        const res = await fetch('/api/admin/errors', { headers: { Authorization: `Bearer ${token}` } });
+        if (res.status === 401) {
+          token = null;
+          $('login').hidden = false;
+          $('errors').replaceChildren();
+          throw new Error('Your login has expired. Enter the password again');
+        }
+        if (!res.ok) throw new Error('Could not load the errors');
+        const errors = await res.json();
+        $('note').textContent = errors.length ? '' : 'No errors since the server started.';
+        $('errors').replaceChildren(
+          ...errors.map(({ source, message, request, time, count }) => {
+            const item = element('li', '');
+            const about = [source, request, when(time), count > 1 && `${count} times`];
+            item.append(element('b', message), element('p', about.filter(Boolean).join(' · ')));
+            return item;
+          }),
+        );
+      };
+
+      const refresh = async () => {
+        try {
+          const res = await fetch('/api/health');
+          showHealth(await res.json());
+          $('checked').textContent = `Checked at ${new Date().toLocaleTimeString()}. Updates every 15 seconds.`;
+        } catch {
+          Object.assign($('overall'), { textContent: 'The server is not answering', className: 'bad' });
+          $('checked').textContent = 'Trying again every 15 seconds.';
+          $('cards').replaceChildren();
+        }
+        if (token) await showErrors().catch((err) => ($('note').textContent = err.message));
+      };
+
+      $('login').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: $('password').value }),
+          });
+          const body = await res.json();
+          if (!res.ok) throw new Error(body.message);
+          token = body.token;
+          $('login').reset();
+          $('login').hidden = true;
+          await showErrors();
+        } catch (err) {
+          $('note').textContent = err.message;
+        }
+      });
+
+      await refresh();
+      setInterval(refresh, REFRESH_MS);
+    </script>
+  </body>
+</html>

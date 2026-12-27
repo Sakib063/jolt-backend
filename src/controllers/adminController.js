@@ -1,5 +1,6 @@
 import * as adminService from '../services/adminService.js';
 import * as reviewService from '../services/reviewService.js';
+import { recentErrors } from '../utils/recentErrors.js';
 
 export const login = (req, res, next) => {
   try {
@@ -16,6 +17,8 @@ export const stats = async (_req, res, next) => {
     next(err);
   }
 };
+
+export const errors = (_req, res) => res.json(recentErrors());
 
 export const users = async (_req, res, next) => {
   try {

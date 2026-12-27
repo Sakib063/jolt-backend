@@ -11,6 +11,7 @@ const loginLimiter = rateLimiter({ minutes: 15, limit: 10, skipSuccessfulRequest
 router.post('/login', loginLimiter, admin.login);
 router.use(adminAuth);
 router.get('/stats', admin.stats);
+router.get('/errors', admin.errors);
 router.get('/users', admin.users);
 router.get('/reviews', admin.reviews);
 router.route('/reviews/:id').patch(admin.updateReview).delete(admin.removeReview);

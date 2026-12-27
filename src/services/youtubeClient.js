@@ -1,4 +1,5 @@
 import env from '../config/env.js';
+import { track } from '../utils/serviceStatus.js';
 
 const API_URL = 'https://www.googleapis.com/youtube/v3/search';
 const TIMEOUT_MS = 10_000;
@@ -14,9 +15,7 @@ const toVideo = ({ id, snippet }) => ({
   url: `https://www.youtube.com/watch?v=${id.videoId}`,
 });
 
-export const searchVideos = async (query, limit) => {
-  if (!env.YOUTUBE_API_KEY) throw new Error('YOUTUBE_API_KEY is not set');
-
+const request = async (query, limit) => {
   const params = new URLSearchParams({
     part: 'snippet',
     type: 'video',
@@ -31,4 +30,9 @@ export const searchVideos = async (query, limit) => {
   });
   if (!res.ok) throw new Error(`YouTube responded ${res.status}: ${await res.text()}`);
   return (await res.json()).items.map(toVideo);
+};
+
+export const searchVideos = async (query, limit) => {
+  if (!env.YOUTUBE_API_KEY) throw new Error('YOUTUBE_API_KEY is not set');
+  return track('youtube', () => request(query, limit));
 };

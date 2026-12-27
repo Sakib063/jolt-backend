@@ -1,6 +1,6 @@
 export default class AppError extends Error {
-  constructor(message, status) {
-    super(message);
+  constructor(message, status, options) {
+    super(message, options);
     this.status = status;
   }
 }

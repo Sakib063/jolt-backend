@@ -1,4 +1,5 @@
 import Tutorial from '../models/Tutorial.js';
+import { logError } from '../utils/logger.js';
 import skillKey from '../utils/skillKey.js';
 import { searchVideos } from './youtubeClient.js';
 
@@ -22,7 +23,7 @@ const suggestForSkill = async ([key, skill]) => {
     return { skill, searchUrl, videos: await findVideos(key, query) };
   } catch (err) {
     // The app can still show searchUrl, for example when the daily limit is reached
-    console.error(`Tutorial search failed for "${skill}":`, err.message);
+    logError('youtube', err);
     return { skill, searchUrl, videos: [] };
   }
 };

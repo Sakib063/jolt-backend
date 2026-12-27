@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { EMAIL_PATTERN } from '../utils/isEmail.js';
 
 const userSchema = new mongoose.Schema(
   {
@@ -11,7 +12,7 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [/^\S+@\S+\.\S+$/, 'Invalid email'],
+      match: [EMAIL_PATTERN, 'Invalid email'],
     },
     // bcrypt only reads the first 72 bytes
     password: { type: String, required: true, minlength: 8, maxlength: 72, select: false },

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 const {
   PORT = 5000,
   MONGO_URI,
@@ -6,6 +8,9 @@ const {
   GEMINI_API_KEY,
   GEMINI_MODEL = 'gemini-3.5-flash-lite',
   YOUTUBE_API_KEY,
+  ADMIN_PASSWORD,
+  SITE_URL = 'http://localhost:5173',
+  APK_PATH = fileURLToPath(new URL('../../downloads/job-tracker.apk', import.meta.url)),
 } = process.env;
 
 if (!MONGO_URI || !JWT_SECRET) {
@@ -20,4 +25,7 @@ export default {
   GEMINI_API_KEY,
   GEMINI_MODEL,
   YOUTUBE_API_KEY,
+  ADMIN_PASSWORD,
+  SITE_URL,
+  APK_PATH,
 };

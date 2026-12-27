@@ -12,6 +12,8 @@ const EDITABLE_FIELDS = [
   'experience',
   'deadline',
   'howToApply',
+  'contactEmail',
+  'contactPhone',
   'benefits',
   'location',
   'jobType',

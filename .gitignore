@@ -4,6 +4,10 @@ dist/
 build/
 coverage/
 
+# The app file offered for download
+downloads/
+*.apk
+
 # Secrets
 .env
 .env.*

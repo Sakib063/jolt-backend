@@ -14,7 +14,6 @@ import requireDB from './middleware/requireDB.js';
 
 const app = express();
 
-// Lets the intro site, which runs on another address, call this API
 app.use(cors({ origin: env.SITE_URL }));
 app.use(express.json());
 app.use((req, _res, next) => {

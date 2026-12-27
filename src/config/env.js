@@ -10,6 +10,7 @@ const {
   YOUTUBE_API_KEY,
   ADMIN_PASSWORD,
   SITE_URL = 'http://localhost:5173',
+  APK_URL,
   APK_PATH = fileURLToPath(new URL('../../downloads/job-tracker.apk', import.meta.url)),
   ERROR_LOG_PATH = fileURLToPath(new URL('../../logs/error.log', import.meta.url)),
 } = process.env;
@@ -28,6 +29,7 @@ export default {
   YOUTUBE_API_KEY,
   ADMIN_PASSWORD,
   SITE_URL,
+  APK_URL,
   APK_PATH,
   ERROR_LOG_PATH,
 };

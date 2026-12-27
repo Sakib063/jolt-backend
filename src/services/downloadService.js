@@ -2,11 +2,15 @@ import { access } from 'node:fs/promises';
 import env from '../config/env.js';
 import DownloadCount from '../models/DownloadCount.js';
 
-export const isApkAvailable = () =>
-  access(env.APK_PATH).then(
-    () => true,
-    () => false
-  );
+export const isApkAvailable = async () => {
+  if (env.APK_URL) return true;
+  try {
+    await access(env.APK_PATH);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const dayOf = (date) => date.toISOString().slice(0, 10);
 

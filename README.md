@@ -27,7 +27,7 @@ Routes marked with a lock are only for logged-in users.
 | `/api/jobs/:id` | GET, PATCH, DELETE | 🔒 |
 | `/api/jobs/:id/tutorials` | GET | 🔒 |
 | `/api/reviews` | GET, POST | |
-| `/api/downloads`, `/api/downloads/apk` | GET | |
+| `/api/downloads/apk` | GET | |
 | `/api/health` | GET | |
 
 ## Related projects

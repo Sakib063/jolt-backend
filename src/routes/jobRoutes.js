@@ -2,6 +2,7 @@ import { Router } from 'express';
 import * as jobs from '../controllers/jobController.js';
 import auth from '../middleware/auth.js';
 import rateLimiter from '../middleware/rateLimiter.js';
+import skipUnlikelyPosts from '../middleware/skipUnlikelyPosts.js';
 
 const router = Router();
 
@@ -17,7 +18,8 @@ const extractLimiter = rateLimiter({
 
 router.use(auth);
 router.route('/').get(jobs.list).post(jobs.create);
-router.post('/extract', extractLimiter, jobs.extract);
+// Checked before the limit, so a post that is skipped does not use up a turn
+router.post('/extract', skipUnlikelyPosts, extractLimiter, jobs.extract);
 router.get('/:id/tutorials', jobs.tutorials);
 router.route('/:id').get(jobs.get).patch(jobs.update).delete(jobs.remove);
 
